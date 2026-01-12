@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import Groq from 'groq-sdk';
 import OpenAI from 'openai';
 import z from 'zod';
+import { conversationRepository } from './repositories/conversation.repository';
 
 dotenv.config();
 
@@ -23,8 +24,6 @@ app.get('/api/hello', (req: Request, res: Response) => {
 });
 
 // Groq API
-const conversations = new Map<string, any[]>();
-
 const chatSchema = z.object({
    prompt: z
       .string()
@@ -51,7 +50,8 @@ app.post('/api/chat', async (req: Request, res: Response) => {
    }
 
    try {
-      const history = conversations.get(conversationId) || [];
+      const history =
+         conversationRepository.getLastResponseId(conversationId) || [];
       history.push({ role: 'user', content: prompt });
       const response = await client.chat.completions.create({
          model: 'openai/gpt-oss-120b',
@@ -60,8 +60,11 @@ app.post('/api/chat', async (req: Request, res: Response) => {
 
       const assistantMessage = response.choices[0]?.message.content;
 
-      history.push({ role: 'assistant', content: assistantMessage });
-      conversations.set(conversationId, history);
+      conversationRepository.setLastResponseId(
+         conversationId,
+         history,
+         assistantMessage
+      );
 
       res.json({ message: assistantMessage });
    } catch (error) {
@@ -70,7 +73,6 @@ app.post('/api/chat', async (req: Request, res: Response) => {
 });
 
 // OPENAI API
-// const conversations = new Map<string, string>();
 
 // app.post('/api/chat', async (req: Request, res: Response) => {
 //    const parseResult = chatSchema.safeParse(req.body);
@@ -87,10 +89,10 @@ app.post('/api/chat', async (req: Request, res: Response) => {
 //          input: prompt,
 //          temperature: 0.2,
 //          max_output_tokens: 100,
-//          previous_response_id: conversations.get(conversationId),
+//          previous_response_id: conversationRepository.getLastResponseId(conversationId),
 //       });
 
-//       conversations.set(conversationId, response.id);
+//       conversationRepository.getLastResponseId(conversationId, response.id)
 
 //       res.json({ message: response.output_text });
 //    } catch (error) {
