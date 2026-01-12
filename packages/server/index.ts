@@ -73,6 +73,13 @@ app.post('/api/chat', async (req: Request, res: Response) => {
 // const conversations = new Map<string, string>();
 
 // app.post('/api/chat', async (req: Request, res: Response) => {
+//    const parseResult = chatSchema.safeParse(req.body);
+
+//    if (!parseResult.success) {
+//       res.status(400).json(parseResult.error.format());
+//       return;
+//    }
+
 //    try {
 //       const { prompt, conversationId } = req.body;
 //       const response = await client.responses.create({
@@ -87,7 +94,7 @@ app.post('/api/chat', async (req: Request, res: Response) => {
 
 //       res.json({ message: response.output_text });
 //    } catch (error) {
-//       res.status(500).json({ error: 'Failed to generate a response.'})
+//       res.status(500).json({ error: 'Failed to generate a response.' });
 //    }
 // });
 
