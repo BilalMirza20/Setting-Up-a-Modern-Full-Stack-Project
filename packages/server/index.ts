@@ -35,12 +35,12 @@ const chatSchema = z.object({
 });
 
 app.post('/api/chat', async (req: Request, res: Response) => {
-   const parseResult = chatSchema.safeParse(req.body);
+   // const parseResult = chatSchema.safeParse(req.body);
 
-   if (!parseResult.success) {
-      res.status(400).json(parseResult.error.format());
-      return;
-   }
+   // if (!parseResult.success) {
+   //    res.status(400).json(parseResult.error.format());
+   //    return;
+   // }
 
    const { prompt, conversationId } = req.body;
 
@@ -50,40 +50,45 @@ app.post('/api/chat', async (req: Request, res: Response) => {
          .json({ error: 'prompt and conversationId required' });
    }
 
-   const history = conversations.get(conversationId) || [];
+   try {
+      const history = conversations.get(conversationId) || [];
+      history.push({ role: 'user', content: prompt });
+      const response = await client.chat.completions.create({
+         model: 'openai/gpt-oss-120b',
+         messages: history,
+      });
 
-   history.push({ role: 'user', content: prompt });
+      const assistantMessage = response.choices[0]?.message.content;
 
-   const response = await client.chat.completions.create({
-      model: 'openai/gpt-oss-120b',
-      messages: history,
-   });
+      history.push({ role: 'assistant', content: assistantMessage });
+      conversations.set(conversationId, history);
 
-   const assistantMessage = response.choices[0]?.message.content;
-
-   history.push({ role: 'assistant', content: assistantMessage });
-   conversations.set(conversationId, history);
-
-   res.json({ message: assistantMessage });
+      res.json({ message: assistantMessage });
+   } catch (error) {
+      res.status(500).json({ error: 'Failed to generate a response.' });
+   }
 });
 
 // OPENAI API
 // const conversations = new Map<string, string>();
 
 // app.post('/api/chat', async (req: Request, res: Response) => {
-//    const { prompt, conversationId } = req.body;
+//    try {
+//       const { prompt, conversationId } = req.body;
+//       const response = await client.responses.create({
+//          model: 'gpt-4o-mini',
+//          input: prompt,
+//          temperature: 0.2,
+//          max_output_tokens: 100,
+//          previous_response_id: conversations.get(conversationId),
+//       });
 
-//    const response = await client.responses.create({
-//       model: 'gpt-4o-mini',
-//       input: prompt,
-//       temperature: 0.2,
-//       max_output_tokens: 100,
-//       previous_response_id: conversations.get(conversationId),
-//    });
+//       conversations.set(conversationId, response.id);
 
-//    conversations.set(conversationId, response.id)
-
-//    res.json({ message: response.output_text });
+//       res.json({ message: response.output_text });
+//    } catch (error) {
+//       res.status(500).json({ error: 'Failed to generate a response.'})
+//    }
 // });
 
 app.listen(port, () => {
