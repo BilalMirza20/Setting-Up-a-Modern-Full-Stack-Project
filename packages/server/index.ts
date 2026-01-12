@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import dotenv from 'dotenv';
 import Groq from 'groq-sdk';
 import OpenAI from 'openai';
+import z from 'zod';
 
 dotenv.config();
 
@@ -24,7 +25,23 @@ app.get('/api/hello', (req: Request, res: Response) => {
 // Groq API
 const conversations = new Map<string, any[]>();
 
+const chatSchema = z.object({
+   prompt: z
+      .string()
+      .trim()
+      .min(1, 'Prompt is required.')
+      .max(1000, 'Prompt is too long (max 1000 characters'),
+   conversationId: z.string().uuid(),
+});
+
 app.post('/api/chat', async (req: Request, res: Response) => {
+   const parseResult = chatSchema.safeParse(req.body);
+
+   if (!parseResult.success) {
+      res.status(400).json(parseResult.error.format());
+      return;
+   }
+
    const { prompt, conversationId } = req.body;
 
    if (!prompt || !conversationId) {
