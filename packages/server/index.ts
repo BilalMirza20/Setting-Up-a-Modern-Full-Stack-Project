@@ -35,12 +35,12 @@ const chatSchema = z.object({
 });
 
 app.post('/api/chat', async (req: Request, res: Response) => {
-   // const parseResult = chatSchema.safeParse(req.body);
+   const parseResult = chatSchema.safeParse(req.body);
 
-   // if (!parseResult.success) {
-   //    res.status(400).json(parseResult.error.format());
-   //    return;
-   // }
+   if (!parseResult.success) {
+      res.status(400).json(parseResult.error.format());
+      return;
+   }
 
    const { prompt, conversationId } = req.body;
 
