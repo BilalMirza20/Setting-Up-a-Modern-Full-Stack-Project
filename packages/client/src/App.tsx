@@ -1,19 +1,10 @@
-import { useEffect, useState } from 'react';
+import ChatBox from './components/ChatBox';
 import { Button } from './components/ui/button';
 
 function App() {
-   const [message, setMessage] = useState('');
-
-   useEffect(() => {
-      fetch('/api/hello')
-         .then((res) => res.json())
-         .then((data) => setMessage(data.message));
-   }, []);
-
    return (
       <div className="p-4">
-         <p className="font-bold text-3xl">{message}</p>
-         <Button className="bg-black text-white">Click me!</Button>
+         <ChatBox />
       </div>
    );
 }
