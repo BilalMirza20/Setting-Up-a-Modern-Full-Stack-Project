@@ -30,6 +30,8 @@ export const chatService = {
       const response = await client.chat.completions.create({
          model: 'openai/gpt-oss-120b',
          messages: history,
+         max_completion_tokens: 200,
+         temperature: 0.2,
       });
 
       const assistantMessage = response.choices[0]?.message.content;
@@ -50,7 +52,7 @@ export const chatService = {
       //   model: 'gpt-4o-mini',
       //            input: prompt,
       //   temperature: 0.2,
-      //   max_output_tokens: 100,
+      //   max_output_tokens: 200,
       //   previous_response_id: conversationRepository.getLastResponseId(conversationId),
       //   });
 
