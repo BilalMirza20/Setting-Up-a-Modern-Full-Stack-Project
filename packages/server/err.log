@@ -1,0 +1,25 @@
+PRISMA ERROR: 116 | 
+117 | Example:
+118 |   await prisma.$executeRawUnsafe(\`ALTER USER prisma WITH PASSWORD '\${password}'\`)
+119 | 
+120 | More Information: https://pris.ly/d/execute-raw
+121 | `)}var Eo=({clientMethod:e,activeProvider:t})=>r=>{let n="",i;if(Ca(r))n=r.sql,i={values:jt(r.values),__prismaRawParameters__:!0};else if(Array.isArray(r)){let[o,...s]=r;n=o,i={values:jt(s||[]),__prismaRawParameters__:!0}}else switch(t){case"sqlite":case"mysql":{n=r.sql,i={values:jt(r.values),__prismaRawParameters__:!0};break}case"cockroachdb":case"postgresql":case"postgres":{n=r.text,i={values:jt(r.values),__prismaRawParameters__:!0};break}case"sqlserver":{n=kl(r),i={values:jt(r.values),__prismaRawParameters__:!0};break}default:throw new Error(`The ${t} provider does not support ${e}`)}return i?.values?Ml(`prisma.${e}(${n}, ${i.values})`):Ml(`prisma.${e}(${n})`),{query:n,parameters:i}},$l={requestArgsToMiddlewareArgs(e){return[e.strings,...e.values]},middlewareArgsToRequestArgs(e){let[t,...r]=e;return new ae(t,r)}},ql={requestArgsToMiddlewareArgs(e){return[e]},middlewareArgsToRequestArgs(e){return e[0]}};function wo(e){return function(r,n){let i,o=(s=e)=>{try{return s===void 0||s?.kind==="itx"?i??=Vl(r(s)):V
+
+PrismaClientInitializationError: 
+Invalid `prisma.review.findMany()` invocation in
+C:\Users\bilal\my-app\packages\server\test.ts:7:45
+
+  4 
+  5 async function main() {
+  6     try {
+ÔåÆ 7         const reviews = await prisma.review.findMany(
+Authentication failed against database server at `localhost`, the provided database credentials for `root` are not valid.
+
+Please make sure to provide valid database credentials for the database server at `localhost`.
+ clientVersion: "6.4.1",
+  errorCode: undefined,
+
+      at handleRequestError (C:\Users\bilal\my-app\node_modules\.bun\@prisma+client@6.4.1+cb044704cb4e09e4\node_modules\@prisma\client\runtime\library.js:121:7748)
+      at handleAndLogRequestError (C:\Users\bilal\my-app\node_modules\.bun\@prisma+client@6.4.1+cb044704cb4e09e4\node_modules\@prisma\client\runtime\library.js:121:6771)
+      at request (C:\Users\bilal\my-app\node_modules\.bun\@prisma+client@6.4.1+cb044704cb4e09e4\node_modules\@prisma\client\runtime\library.js:121:6478)
+
