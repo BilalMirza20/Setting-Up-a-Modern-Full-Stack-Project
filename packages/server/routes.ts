@@ -25,10 +25,7 @@ router.get(
 );
 
 router.post(
-   [
-      '/api/products/:id/reviews/summarize',
-      '/api/products/:id/reviews/summarize',
-   ],
+   '/api/products/:id/reviews/summarize',
    reviewController.summarizeReviews
 );
 
