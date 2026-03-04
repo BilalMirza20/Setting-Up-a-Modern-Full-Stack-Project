@@ -1,10 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import Groq from 'groq-sdk';
 import { conversationRepository } from '../repositories/conversation.repository';
 import templete from '../prompts/chatbot.txt';
-
-const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
+import { llmClient } from '../llm/client';
 
 // Load park info
 const parkInfo = fs.readFileSync(
@@ -25,7 +23,7 @@ export const chatService = {
       prompt: string,
       conversationId: string
    ): Promise<ChatResponse> {
-      // 1️⃣ Get conversation history (user + assistant only)
+      // 1️⃣ Get conversation history
       const history =
          conversationRepository.getLastResponseId(conversationId) || [];
 
@@ -33,25 +31,23 @@ export const chatService = {
       history.push({ role: 'user', content: prompt });
 
       // 3️⃣ Inject instructions as SYSTEM message
-      const response = await client.chat.completions.create({
+      const response = await llmClient.generateText({
          model: 'openai/gpt-oss-120b',
          messages: [{ role: 'system', content: instructions }, ...history],
-         max_completion_tokens: 200,
+         maxTokens: 200,
          temperature: 0.2,
       });
-
-      const assistantMessage = response.choices[0]?.message?.content;
 
       // 4️⃣ Store assistant reply
       conversationRepository.setLastResponseId(
          conversationId,
          history,
-         assistantMessage
+         response.text
       );
 
       return {
          id: response.id,
-         assistantMessage,
+         assistantMessage: response.text,
       };
 
       //   For Openai API

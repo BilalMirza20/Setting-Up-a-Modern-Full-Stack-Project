@@ -1,8 +1,7 @@
-// Implementation detail
 const conversations = new Map<string, any[]>();
 
 export const conversationRepository = {
-   getLastResponseId(conversationId: string) {
+   getLastResponseId(conversationId: string): any[] | undefined {
       return conversations.get(conversationId);
    },
 

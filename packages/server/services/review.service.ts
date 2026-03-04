@@ -1,20 +1,6 @@
 import { type Review } from '@prisma/client';
 import { reviewRepository } from '../repositories/review.repository';
-import Groq from 'groq-sdk';
-
-// export const reviewService = {
-//    async getReviews(productId: number): Promise<Review[]> {
-//       return reviewRepository.getReviews(productId);
-//    },
-
-//    async summarizeReviews(productId: number): Promise<string> {
-//       const reviews = await reviewRepository.getReviews(productId, 10);
-//       const joinedReviews = reviews.map((r) => r.content).join('\n\n');
-//       // Send the reviews to a LLM
-//       const summary = 'This is a placeholder summary.';
-//       return summary;
-//    },
-// };
+import { llmClient } from '../llm/client';
 
 export const reviewService = {
    async getReviews(productId: number): Promise<Review[]> {
@@ -33,31 +19,13 @@ export const reviewService = {
       ${joinedReviews}
       `;
 
-      const response = await client.chat.completions.create({
+      const response = await llmClient.generateText({
          model: 'openai/gpt-oss-120b',
-         messages: [
-            {
-               role: 'system',
-               content:
-                  'You are a helpful assistant that summarizes product reviews clearly and concisely.',
-            },
-            {
-               role: 'user',
-               content: prompt,
-            },
-         ],
+         prompt,
          temperature: 0.2,
-         max_completion_tokens: 500,
+         maxTokens: 500,
       });
 
-      const summary = response.choices[0]?.message?.content;
-
-      if (!summary) {
-         throw new Error('AI did not return a summary');
-      }
-
-      return summary;
+      return response.text;
    },
 };
-
-const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
