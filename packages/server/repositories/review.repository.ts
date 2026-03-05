@@ -17,7 +17,6 @@ export const reviewRepository = {
       const expiresAt = dayjs().add(7, 'days').toDate(); // To add 7 days to the current day and then we have to convert it to a regular javascript date object
       const data = {
          content: summary,
-         // For expire date we have to do some date  computations and for that we are gonna use dayjs so we have to install it. so in the terminal bun add dayjs
          expiresAt,
          generatedAt: now,
          productId,
