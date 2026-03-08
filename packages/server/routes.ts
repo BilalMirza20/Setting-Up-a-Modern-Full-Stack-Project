@@ -19,10 +19,7 @@ router.post('/api/chat', chatController.sendMessage);
 // OPENAI API
 // router.post('/api/chat', chatController.sendMessage);
 
-router.get(
-   ['/api/products/:id/reviews', '/api/products/:id/review'],
-   reviewController.getReviews
-);
+router.get('/api/products/:id/reviews', reviewController.getReviews);
 
 router.post(
    '/api/products/:id/reviews/summarize',
